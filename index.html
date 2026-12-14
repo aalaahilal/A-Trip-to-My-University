@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f766e">
+<title>بداية</title>
+<meta name="description" content="بداية: لعبة تعليمية تعلّم طلاب المتوسطة الادخار والتخطيط المالي للوصول إلى رسوم الجامعة">
+<style>
+  @font-face{
+    font-family:'Cairo';
+    src:url('fonts/Cairo.ttf') format('truetype');
+    font-weight:200 1000; font-style:normal; font-display:swap;
+  }
+  :root{
+    --bg:#f4f7f6; --card:#ffffff; --ink:#12302c; --muted:#5b726e;
+    --brand:#0f766e; --brand-dark:#0b5a54; --accent:#f59e0b;
+    --good:#15803d; --bad:#b91c1c; --line:#dbe6e3;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0e1b19; --card:#162624; --ink:#e8f3f1; --muted:#9bb5b0; --line:#27403c; --brand:#2dd4bf; --brand-dark:#14b8a6; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:18px; line-height:1.7;
+    min-height:100vh; display:flex; justify-content:center;
+  }
+  .app{width:100%; max-width:520px; padding:16px 16px 40px}
+  header.top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
+  header.top h1{font-size:20px; margin:0; font-weight:800}
+  .pill{background:var(--card); border:1px solid var(--line); border-radius:999px; padding:2px 12px; font-size:15px; color:var(--muted)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .progress-wrap{margin-bottom:14px}
+  .progress-label{display:flex; justify-content:space-between; font-size:15px; color:var(--muted); margin-bottom:6px}
+  .bar{height:18px; background:var(--line); border-radius:999px; overflow:hidden; position:relative}
+  .bar > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--brand),#34d399); border-radius:999px; transition:width .6s ease}
+  .balance{font-size:34px; font-weight:800; color:var(--brand); margin:0}
+  .balance small{font-size:16px; color:var(--muted); font-weight:500}
+  h2{margin:0 0 6px; font-size:22px}
+  p{margin:6px 0}
+  .emoji{font-size:44px; line-height:1}
+  .income{background:#ecfdf5; color:#065f46; border-radius:12px; padding:8px 12px; font-size:16px; margin:8px 0}
+  @media (prefers-color-scheme: dark){ .income{background:#12352f; color:#a7f3d0} }
+  button{font-family:inherit; font-size:18px; cursor:pointer}
+  .opt{
+    display:block; width:100%; text-align:right; background:var(--card); color:var(--ink);
+    border:2px solid var(--line); border-radius:14px; padding:12px 14px; margin-top:10px; min-height:56px;
+    transition:border-color .15s, transform .05s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--brand)}
+  .opt:active:not(:disabled){transform:scale(.99)}
+  .opt:disabled{opacity:.45; cursor:not-allowed}
+  .opt b{display:block}
+  .opt span{font-size:15px; color:var(--muted)}
+  .primary{
+    display:block; width:100%; background:var(--brand); color:#fff; border:0; border-radius:14px;
+    padding:14px; font-weight:700; margin-top:14px; min-height:54px;
+  }
+  .primary:hover{background:var(--brand-dark)}
+  .ghost{background:transparent; color:var(--brand); border:2px solid var(--brand)}
+  .ghost:hover{background:transparent; color:var(--brand-dark)}
+  .feedback{border-right:6px solid var(--accent)}
+  .feedback.saved{border-right-color:var(--good)}
+  .feedback.spent{border-right-color:var(--bad)}
+  .delta{font-weight:800}
+  .delta.neg{color:var(--bad)} .delta.pos{color:var(--good)}
+  ul.clean{padding:0 18px 0 0; margin:8px 0}
+  ul.clean li{margin:4px 0}
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0}
+  .stat{background:var(--bg); border-radius:12px; padding:10px; text-align:center}
+  .stat b{display:block; font-size:22px}
+  .stat span{font-size:14px; color:var(--muted)}
+  .hist{font-size:15px; color:var(--muted); border-top:1px dashed var(--line); padding-top:6px; margin-top:6px}
+  .hist div{display:flex; justify-content:space-between; gap:8px; padding:3px 0}
+  .tag{font-size:13px; color:var(--muted)}
+  .hidden{display:none}
+  .fade{animation:fade .35s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:20px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <h1>🎓 بداية</h1>
+    <span class="pill" id="roundPill">—</span>
+  </header>
+
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-label">
+      <span>الطريق إلى رسوم الجامعة</span>
+      <span id="goalText"></span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar"><i id="barFill"></i></div>
+  </div>
+
+  <main id="screen"></main>
+
+  <footer>نسخة تجريبية أولى · المبالغ مبسّطة لأغراض التعلّم</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ---------- إعدادات اللعبة ----------
+  var GOAL = 150;          // رسوم الجامعة (مبسّطة للعبة) بالدينار الكويتي
+  var ALLOWANCE = 20;      // المصروف الشهري
+  var CUR = 'د.ك';
+
+  // cost: موجب = صرف، سالب = دخل إضافي. note: ما يتعلمه اللاعب.
+  var SCENARIOS = [
+    { emoji:'🎮', title:'لعبة فيديو جديدة',
+      text:'صدرت لعبة يتكلم عنها كل أصدقائك وسعرها 18 د.ك. وسمعت أن سعرها ينزل بعد شهر أو شهرين.',
+      options:[
+        { t:'أشتريها الآن', cost:18, note:'الحماس يربح هنا، وصرفت ما يقارب مصروف شهر كامل على شيء كان سيصير أرخص.' },
+        { t:'أنتظر وأراقب السعر', cost:0, note:'الصبر وفّر عليك المبلغ الآن. اللعبة لن تهرب، وغالبًا ستشتريها بسعر أقل.' },
+        { t:'أشتري نسخة مستعملة', cost:9, note:'حل وسط ذكي: حصلت على ما تريد بنصف السعر تقريبًا.' }
+      ]},
+    { emoji:'🍔', title:'دعوة من الأصدقاء',
+      text:'أصدقاؤك سيذهبون إلى مطعم بعد المدرسة ويسألونك إن كنت ستنضم.',
+      options:[
+        { t:'أروح وأطلب كل ما أشتهي', cost:8, note:'استمتعت، لكن المبالغ الصغيرة المتكررة تتراكم بسرعة دون أن تنتبه.' },
+        { t:'أروح وأطلب وجبة بسيطة', cost:4, note:'حافظت على صحبتك وعلى ميزانيتك معًا. هذا توازن جيد.' },
+        { t:'أعتذر هذه المرة', cost:0, note:'وفّرت المبلغ، لكن تذكّر أن الادخار لا يعني أن تحرم نفسك من كل متعة.' }
+      ]},
+    { emoji:'🎁', title:'هدية من الجد', bonus:10,
+      text:'أعطاك جدك 10 د.ك هدية. ماذا ستفعل بها؟',
+      options:[
+        { t:'أصرفها كلها على نفسي', cost:10, note:'الهدية انتهت اليوم. المال المفاجئ أسهل مال يضيع إن لم تقرر مسبقًا ما تفعل به.' },
+        { t:'أصرف نصفها وأدخر نصفها', cost:5, note:'قاعدة جميلة: استمتع بجزء وادخر جزءًا.' },
+        { t:'أدخرها كلها', cost:0, note:'كل دينار يدخل إلى مدخراتك يقرّبك من هدفك.' }
+      ]},
+    { emoji:'👟', title:'حذاء رياضي',
+      text:'حذاؤك قديم قليلًا. في المتجر حذاء ماركة مشهورة بـ 25 د.ك، وآخر قريب في الشكل بـ 10 د.ك.',
+      options:[
+        { t:'حذاء الماركة (25 د.ك)', cost:25, note:'دفعت 15 د.ك زيادة مقابل الاسم فقط. الفرق بين "أحتاج" و"أريد" مهم هنا.' },
+        { t:'الحذاء القريب في الشكل (10 د.ك)', cost:10, note:'حصلت على ما تحتاجه بسعر معقول. الشراء الذكي يعني أن تقارن قبل أن تدفع.' },
+        { t:'أكمل بحذائي القديم', cost:0, note:'حذاؤك ما زال يؤدي الغرض. الحاجة غير ملحّة، فادخرت المبلغ بالكامل.' }
+      ]},
+    { emoji:'🎧', title:'حدث مفاجئ: انكسرت السماعة!', surprise:true,
+      text:'سقطت سماعتك وانكسرت. أنت تحتاجها للدراسة والاتصال.',
+      options:[
+        { t:'أصلحها (6 د.ك)', cost:6, note:'الأحداث المفاجئة تحصل للجميع. وجود مدخرات جعلك تتجاوزها دون قلق.' },
+        { t:'أشتري سماعة جديدة (15 د.ك)', cost:15, note:'الإصلاح كان أرخص. قبل أن تستبدل، اسأل: هل يمكن إصلاحها؟' }
+      ]},
+    { emoji:'📱', title:'اشتراك شهري',
+      text:'تطبيق ألعاب يعرض عليك اشتراكًا بـ 5 د.ك كل شهر، وأخوك يقترح أن تتقاسما الاشتراك.',
+      options:[
+        { t:'أشترك لوحدي', cost:5, note:'المبلغ يبدو صغيرًا، لكن 5 د.ك كل شهر تعني 60 د.ك في السنة!' },
+        { t:'نتقاسم الاشتراك', cost:3, note:'المشاركة خففت التكلفة. الاشتراكات الصغيرة هي أكثر ما يستنزف المال بصمت.' },
+        { t:'لا أحتاجه', cost:0, note:'قرار ممتاز. تجنّبت مصروفًا متكررًا كان سيستمر شهورًا.' }
+      ]},
+    { emoji:'🚌', title:'رحلة مع الأصدقاء',
+      text:'أصدقاؤك ينظمون رحلة نهاية أسبوع. الخطة الكاملة بـ 12 د.ك، وهناك خطة أبسط بـ 6 د.ك.',
+      options:[
+        { t:'الخطة الكاملة (12 د.ك)', cost:12, note:'ذكريات جميلة، وتكلفتها ضعف الخطة البسيطة. سؤال مفيد: هل الفرق يستحق؟' },
+        { t:'الخطة البسيطة (6 د.ك)', cost:6, note:'استمتعت وشاركت بنصف التكلفة تقريبًا.' },
+        { t:'لا أشارك', cost:0, note:'ادخرت المبلغ، لكن الراحة والمتعة جزء من الحياة أيضًا.' }
+      ]},
+    { emoji:'🧽', title:'فرصة عمل صغيرة',
+      text:'جارك يعرض عليك 8 د.ك مقابل مساعدته في تنظيف سيارته يوم الجمعة.',
+      options:[
+        { t:'أقبل وأعمل', cost:-8, note:'هذا دخل جديد بجهدك أنت. زيادة الدخل طريق آخر للوصول إلى الهدف إلى جانب التوفير.' },
+        { t:'أعتذر، أريد أن أرتاح', cost:0, note:'من حقك أن ترتاح، لكنك فوّت فرصة لتقرّب هدفك.' }
+      ]},
+    { emoji:'🏷️', title:'تخفيضات 50%',
+      text:'تخفيضات كبيرة! جهاز لوحي صغير سعره 60 د.ك صار 30 د.ك. أنت لم تكن تفكر بشرائه.',
+      options:[
+        { t:'أشتريه، التخفيض كبير!', cost:30, note:'توفير 30 د.ك على شيء لم تكن تحتاجه هو في الحقيقة صرف 30 د.ك.' },
+        { t:'أتجاهل العرض', cost:0, note:'أحسنت. التخفيض ليس توفيرًا إذا لم تكن بحاجة إلى الشيء أصلًا.' }
+      ]},
+    { emoji:'🎉', title:'حفل نهاية السنة',
+      text:'المدرسة تنظم حفلًا في آخر الشهر. هل تشتري ملابس جديدة له؟',
+      options:[
+        { t:'ملابس جديدة بالكامل (15 د.ك)', cost:15, note:'ستظهر أنيقًا، لكنك دفعت كثيرًا لمناسبة تمرّ بسرعة.' },
+        { t:'قطعة واحدة جديدة (5 د.ك)', cost:5, note:'تجديد بسيط يكفي. الأناقة لا تحتاج ميزانية كبيرة.' },
+        { t:'ألبس ما عندي', cost:0, note:'دولابك فيه ما يكفي. ادخرت المبلغ في آخر شهر من السنة.' }
+      ]}
+  ];
+
+  // ---------- الحالة ----------
+  var state, screen = document.getElementById('screen');
+  var $round = document.getElementById('roundPill');
+  var $wrap = document.getElementById('progressWrap');
+  var $fill = document.getElementById('barFill');
+  var $bar = document.getElementById('bar');
+  var $goalText = document.getElementById('goalText');
+
+  function fmt(n){ return (Math.round(n*10)/10).toString().replace(/\.0$/,''); }
+
+  function reset(){
+    state = { round:0, balance:0, income:0, spent:0, gained:0, history:[], answered:false };
+  }
+
+  function updateProgress(){
+    var pct = Math.max(0, Math.min(100, state.balance / GOAL * 100));
+    $fill.style.width = pct + '%';
+    $bar.setAttribute('aria-valuenow', Math.round(pct));
+    $goalText.textContent = fmt(state.balance) + ' / ' + GOAL + ' ' + CUR;
+  }
+
+  function render(html){
+    screen.innerHTML = '<div class="fade">' + html + '</div>';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // ---------- الشاشات ----------
+  function showIntro(){
+    $wrap.classList.add('hidden');
+    $round.textContent = 'البداية';
+    render(
+      '<div class="card">' +
+        '<div class="emoji">🎓</div>' +
+        '<h2>أنت في أول المتوسط…</h2>' +
+        '<p>أهلًا بك في <b>بداية</b>. هدفك أن تصل إلى يوم التسجيل في الجامعة ومعك مبلغ يغطي رسومها. في اللعبة، رسوم الفصل الأول <b>' + GOAL + ' ' + CUR + '</b> (رقم مبسّط للتجربة).</p>' +
+        '<ul class="clean">' +
+          '<li>كل شهر يصلك مصروف <b>' + ALLOWANCE + ' ' + CUR + '</b>.</li>' +
+          '<li>ستواجه <b>' + SCENARIOS.length + '</b> مواقف، وكل قرار يغيّر مدخراتك.</li>' +
+          '<li>ما لا تصرفه يبقى في مدخراتك.</li>' +
+        '</ul>' +
+        '<p class="tag">لا توجد إجابة واحدة صحيحة. اختر ما تراه مناسبًا، ثم شاهد النتيجة.</p>' +
+        '<button class="primary" id="startBtn">ابدأ الرحلة</button>' +
+      '</div>'
+    );
+    document.getElementById('startBtn').onclick = function(){ reset(); nextRound(); };
+  }
+
+  function nextRound(){
+    if (state.round >= SCENARIOS.length) return showEnd();
+    var sc = SCENARIOS[state.round];
+    var add = ALLOWANCE + (sc.bonus || 0);
+    state.balance += add;
+    state.income += add;
+    state.answered = false;
+    $wrap.classList.remove('hidden');
+    $round.textContent = 'الشهر ' + (state.round + 1) + ' من ' + SCENARIOS.length;
+    updateProgress();
+
+    var opts = sc.options.map(function(o, i){
+      var cantAfford = o.cost > state.balance;
+      var label = o.cost > 0 ? ('يكلّف ' + fmt(o.cost) + ' ' + CUR) : (o.cost < 0 ? ('تكسب ' + fmt(-o.cost) + ' ' + CUR) : 'بدون تكلفة');
+      return '<button class="opt" data-i="' + i + '"' + (cantAfford ? ' disabled' : '') + '>' +
+               '<b>' + o.t + '</b><span>' + label + (cantAfford ? ' · رصيدك لا يكفي' : '') + '</span></button>';
+    }).join('');
+
+    render(
+      '<div class="card">' +
+        '<p class="balance">' + fmt(state.balance) + ' <small>' + CUR + ' رصيدك الآن</small></p>' +
+        '<div class="income">+ ' + ALLOWANCE + ' ' + CUR + ' مصروف الشهر' + (sc.bonus ? ' · +' + sc.bonus + ' ' + CUR + ' هدية' : '') + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="emoji">' + sc.emoji + '</div>' +
+        '<h2>' + sc.title + '</h2>' +
+        '<p>' + sc.text + '</p>' + opts +
+      '</div>'
+    );
+    Array.prototype.forEach.call(screen.querySelectorAll('.opt'), function(b){
+      b.onclick = function(){ choose(parseInt(b.getAttribute('data-i'), 10)); };
+    });
+  }
+
+  function choose(i){
+    if (state.answered) return;
+    var sc = SCENARIOS[state.round];
+    var o = sc.options[i];
+    if (o.cost > state.balance) return;
+    state.answered = true;
+    state.balance -= o.cost;
+    if (o.cost > 0) state.spent += o.cost; else state.gained += -o.cost;
+    state.history.push({ title: sc.title, choice: o.t, cost: o.cost });
+    updateProgress();
+
+    var cls = o.cost > 0 ? 'spent' : 'saved';
+    var delta = o.cost > 0 ? '<span class="delta neg">− ' + fmt(o.cost) + ' ' + CUR + '</span>'
+              : o.cost < 0 ? '<span class="delta pos">+ ' + fmt(-o.cost) + ' ' + CUR + '</span>'
+              : '<span class="delta pos">لم تصرف شيئًا</span>';
+    var last = state.round === SCENARIOS.length - 1;
+
+    render(
+      '<div class="card feedback ' + cls + '">' +
+        '<p class="tag">اخترت: ' + o.t + '</p>' +
+        '<p>' + delta + '</p>' +
+        '<p>' + o.note + '</p>' +
+        '<p class="balance">' + fmt(state.balance) + ' <small>' + CUR + ' مدخراتك</small></p>' +
+        '<button class="primary" id="nextBtn">' + (last ? 'شاهد النتيجة' : 'الشهر التالي') + '</button>' +
+      '</div>'
+    );
+    document.getElementById('nextBtn').onclick = function(){ state.round++; nextRound(); };
+  }
+
+  function showEnd(){
+    $round.textContent = 'يوم التسجيل';
+    updateProgress();
+    var b = state.balance, title, msg, emoji;
+    if (b >= GOAL){
+      emoji = '🏆'; title = 'وصلت! الرسوم كاملة معك';
+      msg = 'جمعت ' + fmt(b) + ' ' + CUR + ' وهو يغطي الرسوم ويزيد' + (b > GOAL ? ' ' + fmt(b - GOAL) + ' ' + CUR + ' للطوارئ' : '') + '. ادخرت بانتظام وقاومت المصروفات غير الضرورية.';
+    } else if (b >= GOAL * 0.65){
+      emoji = '🎯'; title = 'اقتربت جدًا';
+      msg = 'جمعت ' + fmt(b) + ' ' + CUR + ' من ' + GOAL + '، وينقصك ' + fmt(GOAL - b) + ' ' + CUR + '. كان قرار واحد أو اثنان مختلفان سيوصلانك.';
+    } else {
+      emoji = '🌱'; title = 'البداية فرصة للتعلّم';
+      msg = 'جمعت ' + fmt(b) + ' ' + CUR + ' فقط من ' + GOAL + '. لا بأس، فاللعبة مكان آمن للتجربة. جرّب مرة ثانية بقرارات مختلفة.';
+    }
+    var biggest = state.history.slice().sort(function(a,c){ return c.cost - a.cost; })[0];
+    var histRows = state.history.map(function(h){
+      return '<div><span>' + h.title + '</span><span>' + (h.cost > 0 ? '−' + fmt(h.cost) : (h.cost < 0 ? '+' + fmt(-h.cost) : '0')) + '</span></div>';
+    }).join('');
+
+    render(
+      '<div class="card">' +
+        '<div class="emoji">' + emoji + '</div>' +
+        '<h2>' + title + '</h2>' +
+        '<p>' + msg + '</p>' +
+        '<div class="stats">' +
+          '<div class="stat"><b>' + fmt(state.income) + '</b><span>دخلك الكلي (' + CUR + ')</span></div>' +
+          '<div class="stat"><b>' + fmt(state.spent) + '</b><span>ما صرفته (' + CUR + ')</span></div>' +
+          '<div class="stat"><b>' + fmt(b) + '</b><span>مدخراتك (' + CUR + ')</span></div>' +
+          '<div class="stat"><b>' + Math.round(Math.max(0, b) / state.income * 100) + '%</b><span>نسبة ما ادخرته من دخلك</span></div>' +
+        '</div>' +
+        (biggest && biggest.cost > 0 ? '<p class="tag">أكبر مصروف لك: «' + biggest.title + '» بمبلغ ' + fmt(biggest.cost) + ' ' + CUR + '.</p>' : '') +
+        '<div class="hist">' + histRows + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>فكّر قليلًا</h2>' +
+        '<ul class="clean">' +
+          '<li>ما القرار الذي ندمت عليه أكثر؟ وماذا كنت ستفعل لو أعدت اللعب؟</li>' +
+          '<li>أي قرار كان "رغبة" وليس "حاجة"؟</li>' +
+          '<li>هل الصبر أوصلك لنتيجة أفضل في موقف ما؟</li>' +
+        '</ul>' +
+        '<p><b>تحدي هذا الأسبوع:</b> ادّخر 10% من مصروفك الحقيقي، وسجّل ما تصرفه في ورقة صغيرة.</p>' +
+        '<p class="tag">ناقش مع أهلك أصعب موقف مرّ عليك في اللعبة.</p>' +
+        '<button class="primary" id="againBtn">العب مرة أخرى</button>' +
+        '<button class="primary ghost" id="shareBtn">انسخ نتيجتك</button>' +
+      '</div>'
+    );
+    document.getElementById('againBtn').onclick = function(){ reset(); nextRound(); };
+    document.getElementById('shareBtn').onclick = function(){
+      var txt = 'لعبت «بداية» وجمعت ' + fmt(b) + ' من ' + GOAL + ' ' + CUR + ' 🎓';
+      var btn = document.getElementById('shareBtn');
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ btn.textContent = 'تم النسخ ✓'; }, function(){ btn.textContent = txt; });
+      } else { btn.textContent = txt; }
+    };
+  }
+
+  reset();
+  showIntro();
+})();
+</script>
+</body>
+</html>
