@@ -143,6 +143,23 @@
   .hist{font-size:14px; color:#475569; text-align:right; margin-top:8px}
   .hist div{display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px dashed var(--line)}
 
+
+  /* ===== تحدي حاجة أم رغبة ===== */
+  .sortarea{position:relative; height:196px; border-radius:20px; background:linear-gradient(180deg,#fff7ed,#ffe4e6); overflow:hidden; margin:6px 0 8px}
+  .fitem{position:absolute; right:0; left:0; top:6px; text-align:center; animation:fall 4.6s linear forwards}
+  .fitem .e{font-size:68px; line-height:1.1; display:block; filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+  .fitem .n{display:inline-block; background:#fff; border-radius:12px; padding:2px 12px; font-weight:800; font-size:16px; box-shadow:0 3px 0 rgba(0,0,0,.1)}
+  .fitem.ok{animation:none; transform:translateY(40px) scale(1.15); transition:transform .25s}
+  .fitem.no{animation:wobble .4s}
+  .sortarea .timer{position:absolute; right:12px; left:12px; bottom:8px; margin:0}
+  .bins{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px}
+  .bin{min-height:72px; border-radius:20px; font-size:22px; font-weight:900; color:#fff; transition:transform .08s, box-shadow .08s}
+  .bin.need{background:#16a34a; box-shadow:0 6px 0 #166534}
+  .bin.want{background:#ec4899; box-shadow:0 6px 0 #9d174d}
+  .bin:active{transform:translateY(5px); box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .bin:disabled{opacity:.5}
+  @keyframes fall{from{transform:translateY(0)} to{transform:translateY(62px)}}
+
   .fade{animation:fade .35s ease}
   .coin{position:fixed; font-size:26px; z-index:50; pointer-events:none}
   .hidden{display:none}
@@ -205,7 +222,7 @@
   'use strict';
 
   /* ================= الإعدادات ================= */
-  var GOAL = 150, ALLOWANCE = 20, CUR = 'د.ك', JOY0 = 60;
+  var SORT_AFTER = 4, GOAL = 150, ALLOWANCE = 20, CUR = 'د.ك', JOY0 = 60;
   var SCN = [
     { e:'🎮', bg:'linear-gradient(135deg,#c7d2fe,#e0e7ff)', title:'لعبة الفيديو الجديدة', price:'18 د.ك',
       text:'الكل يلعبها! وسمعت أن سعرها ينزل بعد شهرين.',
@@ -292,7 +309,7 @@
   var stage = $('stage');
   function fmt(n){ return (Math.round(n*10)/10).toString(); }
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-  function newState(av){ return { av:av||'🧒', m:0, money:0, joy:JOY0, income:0, spent:0, earned:0, hist:[], ended:false }; }
+  function newState(av){ return { av:av||'🧒', m:0, money:0, joy:JOY0, income:0, spent:0, earned:0, hist:[], ended:false, sorted:false }; }
   function mood(){ return S.joy>=70?'😄':S.joy>=45?'🙂':S.joy>=22?'😕':'😩'; }
 
   function render(html){
@@ -335,7 +352,7 @@
   }
   function floatText(txt, color, target){
     var box = target || $('jarbox'); var r = box.getBoundingClientRect();
-    var el = document.createElement('div'); el.className='floaty'; el.textContent = txt; el.style.color = color;
+    var el = document.createElement('div'); el.className='floaty'; el.dir='ltr'; el.textContent = txt; el.style.color = color;
     el.style.position='fixed'; el.style.left = (r.left + r.width/2 - 24) + 'px'; el.style.top = (r.top + 10) + 'px';
     document.body.appendChild(el); setTimeout(function(){ el.remove(); }, 1200);
   }
@@ -447,9 +464,9 @@
         '<div class="stat"><b>'+Math.round(S.joy)+'%</b><span>سعادتك</span></div>' +
       '</div>' +
       (burnt ? '<p style="color:#be123c;font-weight:800;text-align:center">تعبت من الحرمان وانطفأ حماسك! 😩</p>' : '') +
-      '<button class="btn" id="nx">'+((last||burnt)?'شاهد النتيجة 🏁':'الشهر التالي ➜')+'</button>'
+      '<button class="btn" id="nx">'+((last||burnt)?'شاهد النتيجة 🏁':((S.m===SORT_AFTER && !S.sorted)?'تحدٍّ سريع ⚡':'الشهر التالي ←'))+'</button>'
     );
-    $('nx').onclick=function(){ SFX.tap(); if (burnt||last) finish(burnt); else month(); };
+    $('nx').onclick=function(){ SFX.tap(); if (burnt||last) finish(burnt); else if (S.m===SORT_AFTER && !S.sorted){ S.sorted=true; sortGame(); } else month(); };
   }
 
   /* ---- لعبة غسل السيارة ---- */
@@ -486,6 +503,77 @@
       };
     });
     setTimeout(end, 7000);
+  }
+
+  /* ---- تحدي حاجة أم رغبة ---- */
+  var POOL = [
+    {e:'🥛',n:'حليب وغذاء صحي',t:'need',why:'الغذاء الصحي حاجة أساسية للجسم.'},
+    {e:'📚',n:'كتب ودفاتر المدرسة',t:'need',why:'تحتاجها للدراسة والنجاح.'},
+    {e:'🚌',n:'أجرة الذهاب للمدرسة',t:'need',why:'وصولك إلى المدرسة حاجة لا غنى عنها.'},
+    {e:'🧼',n:'صابون ومعجون أسنان',t:'need',why:'النظافة الشخصية حاجة يومية.'},
+    {e:'💊',n:'دواء وصفه الطبيب',t:'need',why:'الصحة حاجة لا تُؤجَّل.'},
+    {e:'🧥',n:'معطف في الشتاء البارد',t:'need',why:'الحماية من البرد حاجة.'},
+    {e:'🎒',n:'حقيبة جديدة لأن القديمة تمزقت',t:'need',why:'القديمة لم تعد تؤدي الغرض، فالحاجة موجودة.'},
+    {e:'🎮',n:'لعبة فيديو جديدة',t:'want',why:'ممتعة، لكنك تعيش بدونها. هذه رغبة.'},
+    {e:'🍭',n:'كيس حلويات كبير',t:'want',why:'لذيذة، لكنها ليست ضرورية. رغبة.'},
+    {e:'⌚',n:'ساعة ذكية فاخرة',t:'want',why:'الوقت يظهر على أي ساعة بسيطة. رغبة.'},
+    {e:'📱',n:'أحدث جوال وجوالك يعمل',t:'want',why:'جوالك الحالي يؤدي الغرض. رغبة.'},
+    {e:'👟',n:'حذاء ماركة بسعر مضاعف',t:'want',why:'الاسم هو ما تدفع زيادة لأجله. رغبة.'},
+    {e:'🍿',n:'وجبة سريعة كل يوم',t:'want',why:'لا بأس أحيانًا، لكنها ليست حاجة يومية.'},
+    {e:'🧸',n:'مجموعة ألعاب تجميعية',t:'want',why:'هواية ممتعة لكنها رغبة.'}
+  ];
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function sortGame(){
+    var items = shuffle(POOL).slice(0,8), idx = 0, score = 0, locked = true, timer = null, TIME = 4600;
+    render(
+      '<div class="scene" style="background:linear-gradient(135deg,#fde68a,#fbcfe8)">' +
+        '<div class="st-title">⚡ تحدي سريع: حاجة أم رغبة؟</div>' +
+        '<p class="st-text">اضغط الصندوق الصحيح قبل أن يصل الغرض إلى الأرض!</p>' +
+        '<div class="sortarea" id="sa"></div>' +
+        '<div class="mrow"><span>الغرض <b id="sgI">1</b> من '+items.length+'</span><span>الصحيح: <b id="sgS">0</b></span></div>' +
+      '</div>' +
+      '<div class="bins"><button class="bin need" id="bN">✅ حاجة</button><button class="bin want" id="bW">💖 رغبة</button></div>' +
+      '<div class="speech hidden" id="sgMsg"><div class="av">'+S.av+'</div><p id="sgTxt"></p></div>'
+    );
+    function alive(){ return !!$('sa'); }
+    function showItem(){
+      if (!alive()) return;
+      if (idx >= items.length) return done();
+      var it = items[idx]; locked = false;
+      $('sgI').textContent = idx+1; $('sgMsg').classList.add('hidden');
+      $('sa').innerHTML = '<div class="fitem" id="fi" style="animation-duration:'+TIME+'ms"><span class="e">'+it.e+'</span><span class="n">'+it.n+'</span></div>' +
+                          '<div class="timer"><i style="animation-duration:'+TIME+'ms"></i></div>';
+      clearTimeout(timer); timer = setTimeout(function(){ answer(null); }, TIME);
+    }
+    function answer(ch){
+      if (locked || !alive()) return; locked = true; clearTimeout(timer);
+      var it = items[idx], ok = (ch === it.t), fi = $('fi');
+      if (ok){ score++; SFX.coin(); buzz(20); } else { SFX.oops(); buzz(80); }
+      if (fi) fi.className = 'fitem ' + (ok?'ok':'no');
+      $('sgS').textContent = score;
+      $('sgTxt').textContent = (ok ? '✅ أحسنت! ' : (ch===null ? '⏰ انتهى الوقت. ' : '❌ ليس تمامًا. ')) + 'هذا «' + (it.t==='need'?'حاجة':'رغبة') + '»: ' + it.why;
+      $('sgMsg').classList.remove('hidden');
+      idx++; setTimeout(showItem, 1500);
+    }
+    function done(){
+      var gain = score*2; S.joy = clamp(S.joy + gain, 0, 100); updateHUD();
+      var msg = score>=7 ? 'خبير! تفرّق بين الحاجة والرغبة بسهولة، وهذا أساس الادخار الذكي.' :
+                score>=5 ? 'جيد جدًا! أحيانًا تختلط الأمور، والتفكير قبل الشراء يحلّها.' :
+                'لا بأس! الفرق بين الحاجة والرغبة يحتاج تدريبًا، واسأل نفسك دائمًا: هل أستطيع العيش بدونه؟';
+      score>=5 ? SFX.win() : SFX.save();
+      render(
+        '<div class="speech"><div class="av">'+S.av+mood()+'</div><p>'+msg+'</p></div>' +
+        '<div class="stats"><div class="stat"><b>'+score+' / '+items.length+'</b><span>إجاباتك الصحيحة</span></div>' +
+        '<div class="stat"><b>+'+gain+'%</b><span>سعادة بسبب فوزك</span></div></div>' +
+        '<p class="tag" style="text-align:center;color:#6b7280;font-size:14px">الرغبة ليست خطأ، المهم أن تخطط لها بعد أن تغطي حاجاتك.</p>' +
+        '<button class="btn" id="sgNext">الشهر التالي ←</button>'
+      );
+      $('sgNext').onclick = function(){ SFX.tap(); month(); };
+    }
+    $('bN').onclick = function(){ answer('need'); };
+    $('bW').onclick = function(){ answer('want'); };
+    setTimeout(showItem, 300);
   }
 
   /* ---- النهاية ---- */
