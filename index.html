@@ -118,14 +118,8 @@
   .rules{text-align:right; background:#fffbeb; border-radius:16px; padding:10px 14px; font-size:15px; margin-top:8px}
   .rules div{margin:2px 0}
 
-  /* ===== لعبة غسل السيارة ===== */
-  .carwrap{position:relative; height:190px; border-radius:20px; background:linear-gradient(180deg,#bae6fd,#e0f2fe); overflow:hidden; touch-action:manipulation}
-  .carwrap .car{position:absolute; right:50%; top:50%; transform:translate(50%,-50%); font-size:150px; line-height:1; filter:drop-shadow(0 8px 0 rgba(0,0,0,.12))}
-  .dirt{position:absolute; width:46px; height:46px; margin:-23px -23px 0 0; border-radius:50%; background:radial-gradient(circle at 35% 30%,#a16207,#713f12); border:0; box-shadow:0 3px 0 rgba(0,0,0,.25); animation:dirtpulse .9s ease-in-out infinite; z-index:3}
-  .dirt.pop{animation:pop .25s forwards; pointer-events:none}
   .timer{height:14px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:10px 0 4px}
   .timer i{display:block; height:100%; width:100%; background:linear-gradient(-90deg,#34d399,#16a34a); transform-origin:right; animation:shrink 7s linear forwards}
-  .sparkle{position:absolute; font-size:26px; pointer-events:none; animation:floatup .7s ease-out forwards; z-index:4}
 
   /* ===== النهاية ===== */
   .endhero{text-align:center}
@@ -160,6 +154,16 @@
   .bin:disabled{opacity:.5}
   @keyframes fall{from{transform:translateY(0)} to{transform:translateY(62px)}}
 
+  /* ===== لعبة العمل ===== */
+  .guestbox{position:relative; min-height:178px; border-radius:20px; background:linear-gradient(180deg,#f0f9ff,#e0f2fe); padding:10px 12px 30px; text-align:center; margin:6px 0 8px}
+  .guestbox .who{font-size:60px; line-height:1.1; display:block; animation:bob 1.8s ease-in-out infinite}
+  .guestbox .bubble{background:#fff; border-radius:16px; padding:8px 12px; font-weight:700; font-size:16px; box-shadow:0 3px 0 rgba(0,0,0,.08); margin-top:4px}
+  .guestbox .timer{position:absolute; right:12px; left:12px; bottom:8px; margin:0}
+  .dests{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px}
+  .dest{display:flex; align-items:center; justify-content:center; gap:8px; min-height:66px; background:#fff; color:var(--ink); border:3px solid #bae6fd; border-radius:18px; box-shadow:0 5px 0 #7dd3fc; font-size:16px; font-weight:800; padding:6px; transition:transform .08s, box-shadow .08s}
+  .dest .de{font-size:26px}
+  .dest:active{transform:translateY(4px); box-shadow:0 1px 0 #7dd3fc}
+
   .fade{animation:fade .35s ease}
   .coin{position:fixed; font-size:26px; z-index:50; pointer-events:none}
   .hidden{display:none}
@@ -174,8 +178,6 @@
   @keyframes wobble{0%,100%{transform:rotate(0)} 25%{transform:rotate(-10deg)} 75%{transform:rotate(10deg)}}
   @keyframes flash{0%{background-color:#fecdd3} 100%{background-color:transparent}}
   @keyframes floatup{from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-46px)}}
-  @keyframes dirtpulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.12)}}
-  @keyframes pop{to{transform:scale(1.8); opacity:0}}
   @keyframes shrink{to{transform:scaleX(0)}}
   @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important} }
 </style>
@@ -260,16 +262,17 @@
         { i:'🤝', t:'نتقاسم الاشتراك', cost:3, joy:6, kind:'', note:'المشاركة خففت التكلفة. الاشتراكات الصغيرة هي أكثر ما يستنزف المال بصمت.' },
         { i:'🙅', t:'لا أحتاجه', cost:0, joy:-2, kind:'save', note:'قرار ممتاز. تجنّبت مصروفًا متكررًا كان سيستمر شهورًا.' } ]},
     { e:'🏕️', bg:'linear-gradient(135deg,#a7f3d0,#d1fae5)', title:'رحلة مع الأصدقاء', price:'6 – 12 د.ك',
-      text:'رحلة نهاية أسبوع! الخطة الكاملة غالية، وهناك خطة أبسط.',
+      text:'أصدقاؤك يخططون لرحلة نهاية الأسبوع، وهناك خطتان. اقرأ ما تشمله كل خطة قبل أن تقرر.',
       opts:[
-        { i:'🎢', t:'الخطة الكاملة', cost:12, joy:22, kind:'buy', note:'ذكريات جميلة، وتكلفتها ضعف الخطة البسيطة. سؤال مفيد: هل الفرق يستحق؟' },
-        { i:'🥾', t:'الخطة البسيطة', cost:6, joy:14, kind:'', note:'استمتعت وشاركت بنصف التكلفة تقريبًا.' },
-        { i:'📚', t:'لا أشارك', cost:0, joy:-10, kind:'save', note:'ادخرت المبلغ، لكن الراحة والمتعة جزء من الحياة أيضًا.' } ]},
-    { e:'🚙', bg:'linear-gradient(135deg,#bae6fd,#e0f2fe)', title:'فرصة عمل!', job:true, price:'+8 د.ك',
-      text:'جارك يعرض عليك 8 د.ك مقابل غسل سيارته. كل بقعة وسخ تنظّفها تزيد أجرك!',
+        { i:'🎢', t:'الخطة الكاملة', d:'مدينة ألعاب، وغداء في مطعم، ومواصلات', cost:12, joy:22, kind:'buy', note:'ذكريات جميلة، وتكلفتها ضعف الخطة البسيطة. سؤال مفيد: هل الفرق يستحق؟' },
+        { i:'🧺', t:'الخطة البسيطة', d:'جلسة في الحديقة أو على البحر مع أكل من البيت', cost:6, joy:14, kind:'', note:'استمتعت مع أصدقائك بنصف التكلفة تقريبًا. المتعة لا تحتاج دائمًا إلى مصروف كبير.' },
+        { i:'📚', t:'لا أشارك', d:'أبقى في البيت وأوفّر المبلغ', cost:0, joy:-10, kind:'save', note:'ادخرت المبلغ، لكن الراحة والمتعة جزء من الحياة أيضًا.' } ]},
+    { e:'💼', bg:'linear-gradient(135deg,#bae6fd,#e0f2fe)', title:'فرصة عمل في الإجازة', job:true, price:'+8 د.ك',
+      text:'جمعية خيرية في منطقتكم والحديقة العامة تدرّبان الطلاب في الإجازة بمكافأة رمزية. كل إجابة صحيحة تزيد مكافأتك!',
       opts:[
-        { i:'🧽', t:'أقبل وأغسل السيارة', cost:0, joy:8, kind:'save', job:true, note:'' },
-        { i:'🛋️', t:'أعتذر، أريد أن أرتاح', cost:0, joy:6, kind:'', note:'من حقك أن ترتاح، لكنك فوّت فرصة تقرّب بها هدفك.' } ]},
+        { i:'🏢', t:'أعمل في استقبال الجمعية', d:'توجّه الزوّار إلى الأقسام الصحيحة', cost:0, joy:8, kind:'save', job:'reception', note:'' },
+        { i:'🌳', t:'أعمل مرشدًا في الحديقة', d:'ترشد الزوّار إلى الأماكن التي يبحثون عنها', cost:0, joy:8, kind:'save', job:'park', note:'' },
+        { i:'🛋️', t:'أعتذر، أريد أن أرتاح', d:'إجازة هادئة بلا عمل', cost:0, joy:6, kind:'', note:'من حقك أن ترتاح، لكنك فوّت فرصة تقرّب بها هدفك.' } ]},
     { e:'🏷️', bg:'linear-gradient(135deg,#fde68a,#fef3c7)', title:'تخفيضات 50%!', price:'30 د.ك',
       text:'جهاز لوحي سعره 60 صار 30 د.ك. أنت لم تكن تفكر بشرائه أصلًا.',
       opts:[
@@ -278,9 +281,9 @@
     { e:'🎉', bg:'linear-gradient(135deg,#fbcfe8,#e9d5ff)', title:'حفل نهاية السنة', price:'5 – 15 د.ك',
       text:'المدرسة تنظم حفلًا آخر الشهر. هل تشتري ملابس جديدة له؟',
       opts:[
-        { i:'👔', t:'ملابس جديدة بالكامل', cost:15, joy:15, kind:'buy', note:'ستظهر أنيقًا، لكنك دفعت كثيرًا لمناسبة تمرّ بسرعة.' },
-        { i:'🧣', t:'قطعة واحدة جديدة', cost:5, joy:10, kind:'', note:'تجديد بسيط يكفي. الأناقة لا تحتاج ميزانية كبيرة.' },
-        { i:'👕', t:'ألبس ما عندي', cost:0, joy:-5, kind:'save', note:'دولابك فيه ما يكفي. ادخرت المبلغ في آخر شهر من السنة.' } ]}
+        { i:'👔', t:'ملابس جديدة بالكامل', d:'ثوب أو بدلة، مع حذاء وإكسسوار', cost:15, joy:15, kind:'buy', note:'ستظهر أنيقًا، لكنك دفعت كثيرًا لمناسبة تمرّ بسرعة.' },
+        { i:'🧣', t:'قطعة واحدة جديدة', d:'قميص أو حذاء فقط والباقي من دولابك', cost:5, joy:10, kind:'', note:'تجديد بسيط يكفي. الأناقة لا تحتاج ميزانية كبيرة.' },
+        { i:'👕', t:'ألبس ما عندي', d:'من دولابك بلا شراء', cost:0, joy:-5, kind:'save', note:'دولابك فيه ما يكفي. ادخرت المبلغ في آخر شهر من السنة.' } ]}
   ];
 
   /* ================= الصوت ================= */
@@ -414,7 +417,7 @@
       var costTxt = o.cost>0 ? ('−'+fmt(o.cost)) : (o.job ? 'اكسب!' : 'مجانًا');
       var cls = o.cost>0 ? 'cost' : (o.job ? 'cost gain' : 'cost free');
       return '<button class="opt '+(o.kind||'')+'" data-i="'+i+'"'+(dis?' disabled':'')+'>' +
-               '<span class="ico">'+o.i+'</span><span class="lbl">'+o.t+(dis?'<small>رصيدك لا يكفي</small>':'')+'</span>' +
+               '<span class="ico">'+o.i+'</span><span class="lbl">'+o.t+(dis?'<small>رصيدك لا يكفي</small>':(o.d?'<small>'+o.d+'</small>':''))+'</span>' +
                '<span class="'+cls+'">'+costTxt+'</span></button>';
     }).join('');
 
@@ -437,7 +440,7 @@
   function choose(i){
     var sc = SCN[S.m], o = sc.opts[i];
     if (o.cost > S.money) return;
-    if (o.job){ return carGame(sc, o); }
+    if (o.job){ return serviceGame(sc, o); }
     resolve(sc, o, 0);
   }
 
@@ -469,40 +472,83 @@
     $('nx').onclick=function(){ SFX.tap(); if (burnt||last) finish(burnt); else if (S.m===SORT_AFTER && !S.sorted){ S.sorted=true; sortGame(); } else month(); };
   }
 
-  /* ---- لعبة غسل السيارة ---- */
-  function carGame(sc, o){
-    var N = 6, cleaned = 0, over = false;
-    var spots = [[22,30],[50,22],[78,34],[30,66],[58,72],[80,64]];
-    var dirts = spots.map(function(p,i){
-      return '<button class="dirt" data-d="'+i+'" style="right:'+p[0]+'%;top:'+p[1]+'%" aria-label="بقعة"></button>';
+  /* ---- لعبة العمل: الاستقبال / الإرشاد ---- */
+  var JOBS = {
+    reception:{
+      title:'🏢 استقبال الجمعية', intro:'الزوّار يصلون! وجّه كل زائر إلى القسم المناسب قبل أن يملّ الانتظار.',
+      d:[{id:'don',e:'💝',n:'التبرعات'},{id:'vol',e:'🙋',n:'التطوع'},{id:'fam',e:'🤝',n:'خدمات الأسر'},{id:'inq',e:'ℹ️',n:'الاستعلامات'}],
+      v:[
+        {who:'👨',say:'أريد أن أتبرع بمبلغ لمشروع حفر بئر.',ans:'don'},
+        {who:'👩',say:'عندي وقت فراغ وأحب أن أساعد. كيف أصير متطوعة؟',ans:'vol'},
+        {who:'🧓',say:'أحتاج مساعدة لأسرتي وأريد تقديم طلب.',ans:'fam'},
+        {who:'👦',say:'متى تفتح الجمعية أبوابها ومتى تغلق؟',ans:'inq'},
+        {who:'👨‍🦱',say:'معي ملابس جديدة أريد التبرع بها.',ans:'don'},
+        {who:'👧',say:'أريد المشاركة في الحملة التطوعية يوم الجمعة.',ans:'vol'},
+        {who:'👩‍🦳',say:'أريد معرفة حالة طلب المساعدة الذي قدمته.',ans:'fam'},
+        {who:'🧑',say:'أين مكتب المدير لو سمحت؟',ans:'inq'}
+      ]},
+    park:{
+      title:'🌳 مرشد الحديقة', intro:'الزوّار يسألونك عن الأماكن. اضغط المكان الصحيح قبل أن يتوه الزائر!',
+      d:[{id:'play',e:'🛝',n:'ملعب الأطفال'},{id:'wc',e:'🚻',n:'دورات المياه'},{id:'cafe',e:'☕',n:'المقهى'},{id:'mosque',e:'🕌',n:'المصلّى'}],
+      v:[
+        {who:'👩',say:'عندي طفلان صغيران ويريدان اللعب.',ans:'play'},
+        {who:'👨',say:'أين أقرب دورات مياه؟',ans:'wc'},
+        {who:'🧓',say:'أبحث عن مكان أشرب فيه قهوة وأرتاح.',ans:'cafe'},
+        {who:'👨‍🦱',say:'حان وقت الصلاة، أين المصلّى؟',ans:'mosque'},
+        {who:'👧',say:'أريد أن أتأرجح وأنزلق!',ans:'play'},
+        {who:'🧑',say:'أريد شراء عصير بارد وسندويش.',ans:'cafe'},
+        {who:'👵',say:'أحتاج أن أغسل يدي ووجهي.',ans:'wc'},
+        {who:'👨‍🦰',say:'أريد أن أصلي العصر.',ans:'mosque'}
+      ]}
+  };
+
+  function serviceGame(sc, o){
+    var job = JOBS[o.job], N = 6, list = shuffle(job.v).slice(0,N), idx = 0, right = 0, locked = true, timer = null, TIME = 6500;
+    var dests = job.d.map(function(d){
+      return '<button class="dest" data-id="'+d.id+'"><span class="de">'+d.e+'</span><span>'+d.n+'</span></button>';
     }).join('');
     render(
-      '<div class="scene" style="background:'+sc.bg+'"><div class="st-title">🧽 نظّف السيارة بسرعة!</div>' +
-      '<p class="st-text">اضغط على كل بقعة وسخ قبل أن ينتهي الوقت. كل بقعة = أجر أكبر.</p>' +
-      '<div class="carwrap" id="carwrap"><div class="car">🚙</div>'+dirts+'</div>' +
-      '<div class="timer"><i id="tm"></i></div>' +
-      '<div class="mrow"><span>نظّفت: <b id="cl">0</b> من '+N+'</span><span>الأجر: <b id="wg">0</b> '+CUR+'</span></div></div>'
+      '<div class="scene" style="background:'+sc.bg+'">' +
+        '<div class="st-title">'+job.title+'</div>' +
+        '<p class="st-text">'+job.intro+'</p>' +
+        '<div class="guestbox" id="gb"></div>' +
+        '<div class="mrow"><span>الزائر <b id="gI">1</b> من '+N+'</span><span>الأجر: <b id="gW">0</b> '+CUR+'</span></div>' +
+      '</div>' +
+      '<div class="dests">'+dests+'</div>' +
+      '<div class="speech hidden" id="gMsg"><div class="av">'+S.av+'</div><p id="gTxt"></p></div>'
     );
-    function wage(){ return Math.round(8*cleaned/N); }
-    function end(){
-      if (over) return; over = true;
-      var w = wage();
-      var note = cleaned===N ? 'ممتاز! نظّفت السيارة كلها وحصلت على الأجر كاملًا. الجهد يتحول إلى مال.' :
-                 cleaned>0 ? 'نظّفت '+cleaned+' من '+N+' بقع وحصلت على '+w+' '+CUR+'. السرعة والتركيز تزيدان دخلك.' :
-                 'انتهى الوقت دون أن تنظّف شيئًا. لا بأس، جرّب بسرعة أكبر في المرة القادمة!';
-      setTimeout(function(){ resolve(sc, o, w, note); }, 350);
+    function alive(){ return !!$('gb'); }
+    function wage(){ return Math.round(8*right/N); }
+    function next(){
+      if (!alive()) return;
+      if (idx >= N) return end();
+      var g = list[idx]; locked = false;
+      $('gI').textContent = idx+1; $('gMsg').classList.add('hidden');
+      $('gb').innerHTML = '<span class="who" id="gv">'+g.who+'</span><div class="bubble">'+g.say+'</div>' +
+                          '<div class="timer"><i style="animation-duration:'+TIME+'ms"></i></div>';
+      clearTimeout(timer); timer = setTimeout(function(){ answer(null); }, TIME);
     }
-    Array.prototype.forEach.call(stage.querySelectorAll('.dirt'),function(d){
-      d.onclick=function(e){
-        if (over || d.classList.contains('pop')) return;
-        d.classList.add('pop'); cleaned++; SFX.pop(); buzz(15);
-        var s=document.createElement('div'); s.className='sparkle'; s.textContent='✨';
-        s.style.right=d.style.right; s.style.top=d.style.top; $('carwrap').appendChild(s); setTimeout(function(){ s.remove(); },700);
-        $('cl').textContent = cleaned; $('wg').textContent = wage();
-        if (cleaned===N) end();
-      };
+    function answer(id){
+      if (locked || !alive()) return; locked = true; clearTimeout(timer);
+      var g = list[idx], ok = (id === g.ans);
+      var dn = job.d.filter(function(d){ return d.id===g.ans; })[0];
+      if (ok){ right++; SFX.coin(); buzz(20); } else { SFX.oops(); buzz(80); }
+      $('gW').textContent = wage();
+      $('gTxt').textContent = ok ? '✅ أحسنت! وجّهته إلى «'+dn.n+'».' : (id===null ? '⏰ تأخرت! كان الصحيح «'+dn.n+'».' : '❌ ليس تمامًا. الصحيح «'+dn.n+'».');
+      $('gMsg').classList.remove('hidden');
+      idx++; setTimeout(next, 1400);
+    }
+    function end(){
+      var w = wage();
+      var note = right===N ? 'ممتاز! خدمت جميع الزوّار بلا خطأ وحصلت على المكافأة كاملة. الإتقان يتحول إلى دخل.' :
+                 right>0 ? 'خدمت '+right+' من '+N+' زوّار وحصلت على '+w+' '+CUR+'. التركيز والسرعة يزيدان مكافأتك.' :
+                 'لم تتمكن من خدمة أحد هذه المرة. لا بأس، التدريب يصنع المهارة!';
+      resolve(sc, o, w, note);
+    }
+    Array.prototype.forEach.call(stage.querySelectorAll('.dest'),function(b){
+      b.onclick=function(){ answer(b.getAttribute('data-id')); };
     });
-    setTimeout(end, 7000);
+    setTimeout(next, 300);
   }
 
   /* ---- تحدي حاجة أم رغبة ---- */
